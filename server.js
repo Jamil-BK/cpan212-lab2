@@ -38,14 +38,17 @@ app.get("/", (req, res) => {
   res.send(formatHtml("Home Page", "Server is running successfully.", "#e6f7ff"));
 });
 
+
 // Route: /callback
 // Simulates an async task using callback (setTimeout)
 // This one returns JSON because it represents an API call
+
 app.get("/callback", (req, res) => {
   setTimeout(() => {
     res.json({ id: 1, name: "Jamil" });
   }, 1000);
 });
+
 
 // Route: /promise
 // This one reads a file using .then() and .catch() promise syntax
@@ -59,6 +62,7 @@ app.get("/promise", (req, res) => {
     });
 });
 
+
 // Route: /async
 // This version reads the same file using async/await
 app.get("/async", async (req, res) => {
@@ -69,6 +73,7 @@ app.get("/async", async (req, res) => {
     res.status(500).send(formatHtml("Error", "Could not read file using async/await", "#ffe6e6"));
   }
 });
+
 
 // Route: /file
 // Here I used async/await again but with a different file (info.txt)
@@ -81,8 +86,9 @@ app.get("/file", async (req, res) => {
   }
 });
 
+
 // Route: /chain
-// Login → Fetch → Render. Each step waits before continuing.
+// Login - Fetch → Render. Each step waits before continuing.
 app.get("/chain", async (req, res) => {
   try {
     await simulateDelay(1000);
@@ -94,12 +100,19 @@ app.get("/chain", async (req, res) => {
     await simulateDelay(1000);
     console.log("Step 3: Page rendered");
 
-    const message = "✅ Chained async steps completed successfully.";
-    res.send(formatHtml("/chain Route", message, "#e6f7e6"));
+    res.setHeader("Content-Type", "application/json");
+    res.send(JSON.stringify({
+      steps: [
+        "Login complete",
+        "Fetched user data",
+        "Rendered UI"
+      ]
+    }, null, 2));
   } catch (err) {
-    res.status(500).send(formatHtml("Error", "An error occurred during async chaining.", "#ffe6e6"));
+    res.status(500).json({ error: "An error occurred during async chaining." });
   }
 });
+
 
 // ----------------------------------------------------------
 // Starting the server. It shows the message in terminal.
